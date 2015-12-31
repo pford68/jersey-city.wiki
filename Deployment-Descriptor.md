@@ -1,4 +1,4 @@
-## Deployment Descriptor
+## Example
 
 ```xml
 <web-app xmlns="http://xmlns.jcp.org/xml/ns/javaee"
