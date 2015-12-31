@@ -3,7 +3,7 @@ Testing frameworks for Jersey include the Jersey Testing Framework and RestAssur
 
 So far, when using RestAssured, I have had to have a server running for integration tests.  Otherwise, I received "Connection refused" errors.  With a server running, however, the tests worked very well.  
 
-One gotcha is that the full service URL needs to be specified.  That is not necessarily clear from some examples on line.  It can be done a couple of different ways:  either in every call to the service, or by specifying the base URL (including the context) in RestAssured.baseURI and the base REST path (the part from the servlet mapping in web.xml) in RestAssured.basePath. You can specify those in the ``@Before`` method as shown below:
+One gotcha is that the full service URL needs to be specified.  That is not necessarily clear from some examples online.  It can be done a couple of different ways:  either in every call to the service, or by specifying the base URL (including the context) in RestAssured.baseURI and the base REST path (the part from the servlet mapping in web.xml) in RestAssured.basePath. You can specify those in the ``@Before`` method as shown below:
 
 ```java
 package com.macedon.almagest.service.rest;
