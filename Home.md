@@ -1,1 +1,1 @@
-Welcome to the jersey-city wiki!
+This is a place to record notes about Jersey 2.x.
