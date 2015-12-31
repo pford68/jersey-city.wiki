@@ -25,3 +25,6 @@
     </servlet-mapping>
 </web-app>
 ```
+
+## References
+* http://blog.denevell.org/java-jersey-jetty-rest-gradle-tutorial-setup-quick.html
