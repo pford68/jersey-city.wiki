@@ -41,3 +41,4 @@ When deploying a JAX-RS application using servlet then ServletConfig, ServletCon
 * http://stackoverflow.com/questions/30116859/jersey-2-x-dependency-injection
 * http://www.justinleegrant.com/?p=516
 * https://hk2.java.net/inhabitant-generator.html
+* https://jersey.java.net/documentation/latest/index.html  (@Context)
