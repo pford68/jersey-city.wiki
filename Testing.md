@@ -166,12 +166,28 @@ testCompile "com.jayway.restassured:json-path:$restAssuredVersion"
 The JSONPath dependency is used to walk the JSON tree, as in Spring's testing framework.
 
 ## References
+* https://www.safaribooksonline.com/blog/2013/08/22/gradle-test-organization/
+
 ### Separating Integration and unit tests
 * http://zeroturnaround.com/rebellabs/the-correct-way-to-use-integration-tests-in-your-build-process/
+* https://www.safaribooksonline.com/blog/2013/08/22/gradle-test-organization/
 
 ### Embedded Server in a Gradle file
 * http://www.petrikainulainen.net/programming/gradle/getting-started-with-gradle-integration-testing/
+* http://rominirani.com/2014/08/12/gradle-tutorial-part-4-java-web-applications/
 * http://blog.james-carr.org/2011/12/06/gradle-tip-startstop-embedded-jetty-for-system-tests/
+* http://www.notsocomplex.com/2015/04/mrforms/how-to-run-integration-tests-with-gradle/
+
+### Running Tests from a Gradle file
+* http://www.petrikainulainen.net/programming/gradle/getting-started-with-gradle-integration-testing/
+* http://stackoverflow.com/questions/30785939/gradle-build-not-skipping-always-invoking-integration-test
+* http://stackoverflow.com/questions/12675080/how-to-cleanly-separate-two-instances-of-the-test-task-in-a-gradle-build/19251645#19251645
 
 ### Jetty Daemon Workaround
 https://issues.gradle.org/browse/GRADLE-2263
+#### Bug reports
+* https://discuss.gradle.org/t/jetty-plugin-jettystop-in-daemon-mode/12771
+* https://discuss.gradle.org/t/how-to-run-integration-tests-with-jetty-plugin/5962
+
+### IDEA Issues
+* https://discuss.gradle.org/t/intellij-dependencies-not-appearing-with-custom-configuration/5757
