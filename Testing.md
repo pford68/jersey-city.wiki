@@ -40,6 +40,7 @@ project(':city-service'){
         }
     }
 
+    // These configurations were created automatically be the sourceSet above.
     configurations {
         integrationTestCompile.extendsFrom testCompile
         integrationTestRuntime.extendsFrom testRuntime
@@ -84,14 +85,18 @@ project(':city-service'){
     }
 
     task integrationTest(type: Test) {
+        // Before running the tests we start the server.
         doFirst {
             println "Starting integration tests..."
 
             [jettyRun, jettyRunWar]*.with {
-                daemon = true
+                // The server must be started in daemon mode.  Otherwise the build will hang.
+                // However, this also necessitates the daemon/jettyStop workaround referenced above.
+                daemon = true  
             }
             jettyRun.execute()
         }
+        // Stop the server after the tests are complete.
         doLast {
             jettyStop.execute()
             println "Finished integration tests"
@@ -161,6 +166,9 @@ testCompile "com.jayway.restassured:json-path:$restAssuredVersion"
 The JSONPath dependency is used to walk the JSON tree, as in Spring's testing framework.
 
 ## References
+### Separating Integration and unit tests
+* http://zeroturnaround.com/rebellabs/the-correct-way-to-use-integration-tests-in-your-build-process/
+
 ### Embedded Server in a Gradle file
 * http://www.petrikainulainen.net/programming/gradle/getting-started-with-gradle-integration-testing/
 * http://blog.james-carr.org/2011/12/06/gradle-tip-startstop-embedded-jetty-for-system-tests/
