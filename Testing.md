@@ -2,13 +2,21 @@
 Testing frameworks for Jersey include the Jersey Testing Framework and RestAssured, though the latter (at least) is not restricted to Jersey.  The Jersey Testing Framework appears to offer several test containers, some of which allow you to run tests either in an embedded server or in a server-like environment.  
 
 ## Integration Testing
+### Separating Integration Tests from Unit Tests
+TBD
+
+### Using An Embedded Server
 RestAssured does not offer an embedded server for automated integrated testing.  But Gradle does through the native Jetty Plugin.  
 
 ```gradle
+import org.gradle.api.plugins.jetty.internal.Monitor  //Needed for the jettyStop workaround below.
+
+...
+
 project(':city-service'){
     apply plugin: 'war'
-    apply plugin: 'jetty'
-    apply plugin: 'idea'
+    apply plugin: 'jetty' // The embedded server
+    apply plugin: 'idea'  // Needed in order to help IntelliJ understand custom configurations.
 
     // Jetty settings
     httpPort = 8080
@@ -17,6 +25,10 @@ project(':city-service'){
 
     def restAssuredVersion = '2.8.0'
 
+    /*
+    Since we are moving the integration tests to their own directory, /src/integration-test/java,
+    we need to configure a new sourceSet pointing to that directory.
+    */
     sourceSets {
         integrationTest {
             java {
@@ -41,13 +53,21 @@ project(':city-service'){
         integrationTestCompile "com.jayway.restassured:json-path:$restAssuredVersion"
     }
 
-
+    /*
+    This tells IntelliJ that the new integrationTestCompile configuration belongs on the classpath,
+    and dependencies marked with integrationTestCompile should be fetched.  Without this, IntelliJ's
+    Gradle plugin will not fetch those dependencies, and IntelliJ will indicate errors in the classes
+    that have them.
+    */
     idea {
         module {
             scopes.TEST.plus += [ configurations.integrationTestCompile ]
         }
     }
 
+    // See https://issues.gradle.org/browse/GRADLE-2263 (the bug report and workaround)
+    // and https://github.com/robertjchristian/service-nucleus/blob/master/service-implementation/build.gradle
+    // The latter is a use case in which the workaround was applied.
     [jettyRun, jettyRunWar]*.doLast {
         /**
          * THIS IS A WORKAROUND! THE CURRENT VERSION OF THIS TASK DOESN'T START A WATCHER IN DAEMON MODE
@@ -139,3 +159,11 @@ testCompile "com.jayway.restassured:rest-assured:$restAssuredVersion"
 testCompile "com.jayway.restassured:json-path:$restAssuredVersion"
 ```
 The JSONPath dependency is used to walk the JSON tree, as in Spring's testing framework.
+
+## References
+### Embedded Server in a Gradle file
+* http://www.petrikainulainen.net/programming/gradle/getting-started-with-gradle-integration-testing/
+* http://blog.james-carr.org/2011/12/06/gradle-tip-startstop-embedded-jetty-for-system-tests/
+
+### Jetty Daemon Workaround
+https://issues.gradle.org/browse/GRADLE-2263
