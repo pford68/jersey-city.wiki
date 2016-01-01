@@ -2,16 +2,22 @@
 Testing frameworks for Jersey include the Jersey Testing Framework and RestAssured, though the latter (at least) is not restricted to Jersey.  The Jersey Testing Framework appears to offer several test containers, some of which allow you to run tests either in an embedded server or in a server-like environment.  
 
 ## Integration Testing
-RestAssured does not offer an embedded server for automated integrated testing.  But Gradle does through the native Jetty Plugin.
+RestAssured does not offer an embedded server for automated integrated testing.  But Gradle does through the native Jetty Plugin.  
 
-### Using Gradle with an embedded server
-1. Apply the Jetty plugin 
-1. Separate unit tests from integration tests, moving the latter to a separate directory (e.g., /src/integration-test/java).
-  * This is a best practice to prevent integration tests, which can be slow, from interfering with unit testing (which should be quick and easy) in development.
-1. Then create a new sourceSet (thus you need the Java plugin) pointing at the new directory.
+```gradle
+project(':city-service'){
+    apply plugin: 'war'
+    apply plugin: 'jetty'
+    apply plugin: 'idea'
 
-  ```gradle
-   sourceSets {
+    // Jetty settings
+    httpPort = 8080
+    stopPort = 9080
+    stopKey = "stopKey"
+
+    def restAssuredVersion = '2.8.0'
+
+    sourceSets {
         integrationTest {
             java {
                 compileClasspath += main.output + test.output
@@ -21,15 +27,75 @@ RestAssured does not offer an embedded server for automated integrated testing. 
             resources.srcDir file('src/integration-test/resources')
         }
     }
-  ```
-  * Note that doing so automatically creates two configurations based on the name of the sourceSet:  integrationTestCompile and integrationTestRuntime.
-1. However, the new configurations still need to be configured in a Configuration block in order to be useful in dependencies blocks:
 
-```gradle
-  configurations {
+    configurations {
         integrationTestCompile.extendsFrom testCompile
         integrationTestRuntime.extendsFrom testRuntime
     }
+
+
+    dependencies {
+        compile "org.glassfish.jersey.containers:jersey-container-servlet:$jerseyVersion"
+        compile "org.glassfish.jersey.media:jersey-media-json-jackson1:$jerseyVersion"
+        integrationTestCompile "com.jayway.restassured:rest-assured:$restAssuredVersion"
+        integrationTestCompile "com.jayway.restassured:json-path:$restAssuredVersion"
+    }
+
+
+    idea {
+        module {
+            scopes.TEST.plus += [ configurations.integrationTestCompile ]
+        }
+    }
+
+    [jettyRun, jettyRunWar]*.doLast {
+        /**
+         * THIS IS A WORKAROUND! THE CURRENT VERSION OF THIS TASK DOESN'T START A WATCHER IN DAEMON MODE
+         *
+         * If starting the monitor fails, it may be because the jetty task was updated to fix this issue
+         * When that happens, we shouldn't need the custom task any more
+         *
+         * Copied From: AbstractJettyRunTask
+         */
+        if (getStopPort() != null && getStopPort() > 0 && getStopKey() != null) {
+            Monitor monitor = new Monitor(getStopPort(), getStopKey(), server.getProxiedObject());
+            monitor.start();
+        }
+    }
+
+    task integrationTest(type: Test) {
+        doFirst {
+            println "Starting integration tests..."
+
+            [jettyRun, jettyRunWar]*.with {
+                daemon = true
+            }
+            jettyRun.execute()
+        }
+        doLast {
+            jettyStop.execute()
+            println "Finished integration tests"
+        }
+
+        testClassesDir = sourceSets.integrationTest.output.classesDir
+        classpath = sourceSets.integrationTest.runtimeClasspath
+        // Ensures that integration tests are always run when invoked, regardless of whether changes were made.
+        outputs.upToDateWhen { false }
+    }
+
+
+    //Ensure that the check task fails the build if there are failing integration tests.
+    check.dependsOn integrationTest
+    //Ensure that our unit tests are run before our integration tests
+    integrationTest.mustRunAfter test
+
+
+    // Sends the integration test results to there own directory, or else they'll overwrite unit test reports.
+    tasks.withType(Test) {
+        reports.html.destination = file("${reporting.baseDir}/${name}")
+    }
+
+}
 ```
 
 ### Using RestAssured with JUnit
