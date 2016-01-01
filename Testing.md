@@ -9,7 +9,7 @@ TBD
 RestAssured does not offer an embedded server for automated integrated testing.  But Gradle does through the native Jetty Plugin.  
 
 ```gradle
-import org.gradle.api.plugins.jetty.internal.Monitor  //Needed for the jettyStop workaround below.
+import org.gradle.api.plugins.jetty.internal.Monitor 
 
 ...
 
